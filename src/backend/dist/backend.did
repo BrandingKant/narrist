@@ -1,0 +1,231 @@
+type WriterUpdates = 
+ record {
+   bio: opt text;
+   categories: opt vec text;
+   profilePhoto: opt text;
+   socialLinks: opt vec SocialLink;
+ };
+type Writer = 
+ record {
+   articleCount: nat;
+   bio: opt text;
+   categories: vec text;
+   createdAt: Timestamp;
+   displayName: text;
+   id: UserId;
+   profilePhoto: opt text;
+   socialLinks: vec SocialLink;
+   totalEarnings: float64;
+   username: text;
+   verified: bool;
+ };
+type UserRole = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type UserId = principal;
+type Timestamp = int;
+type ThemePreference = 
+ variant {
+   Dark;
+   Light;
+   System;
+ };
+type SocialLink = 
+ record {
+   platform: text;
+   url: text;
+ };
+type SeoMeta = 
+ record {
+   canonicalUrl: opt text;
+   description: text;
+   keywords: vec text;
+   title: text;
+ };
+type Role = 
+ variant {
+   Admin;
+   Reader;
+   Writer;
+ };
+type RevenueEntryId = nat;
+type RevenueEntry = 
+ record {
+   adRevenue: float64;
+   articleId: ArticleId;
+   id: RevenueEntryId;
+   period: text;
+   platformShare: float64;
+   recordedAt: Timestamp;
+   writerId: UserId;
+   writerShare: float64;
+ };
+type Reader = 
+ record {
+   bio: opt text;
+   createdAt: Timestamp;
+   followedWriters: vec UserId;
+   id: UserId;
+   readHistory: vec ArticleId;
+   savedArticles: vec ArticleId;
+   themePreference: ThemePreference;
+ };
+type PlatformSettings = 
+ record {
+   platformName: text;
+   revenueSplitWriterPercent: float64;
+   sitemapEnabled: bool;
+ };
+type CommentId = nat;
+type Comment = 
+ record {
+   approved: bool;
+   articleId: ArticleId;
+   authorId: opt UserId;
+   authorName: text;
+   body: text;
+   createdAt: Timestamp;
+   id: CommentId;
+   parentId: opt CommentId;
+ };
+type CategoryId = nat;
+type Category = 
+ record {
+   description: opt text;
+   id: CategoryId;
+   name: text;
+   slug: text;
+ };
+type ArticleUpdates = 
+ record {
+   body: opt text;
+   category: opt text;
+   excerpt: opt text;
+   seoMeta: opt SeoMeta;
+   slug: opt text;
+   status: opt ArticleStatus;
+   tags: opt vec text;
+   title: opt text;
+ };
+type ArticleStatus = 
+ variant {
+   Archived;
+   Draft;
+   Published;
+   Scheduled;
+ };
+type ArticleId = nat;
+type Article = 
+ record {
+   authorId: UserId;
+   body: text;
+   category: text;
+   createdAt: Timestamp;
+   excerpt: text;
+   featuredImage: opt text;
+   id: ArticleId;
+   ogImage: opt text;
+   publishedAt: opt Timestamp;
+   readTimeMinutes: nat;
+   seoMeta: SeoMeta;
+   slug: text;
+   status: ArticleStatus;
+   tags: vec text;
+   title: text;
+   updatedAt: Timestamp;
+   viewCount: nat;
+ };
+type AdSlotPosition = 
+ variant {
+   Footer;
+   Header;
+   InlineBottom;
+   InlineTop;
+   Sidebar;
+ };
+type AdSlotId = nat;
+type AdSlot = 
+ record {
+   adCode: text;
+   enabled: bool;
+   id: AdSlotId;
+   name: text;
+   position: AdSlotPosition;
+   updatedAt: Timestamp;
+ };
+service : {
+  _initializeAccessControl: () -> ();
+  addComment: (articleId: ArticleId, authorId: opt UserId, authorName: 
+   text, body: text, parentId: opt CommentId) -> (CommentId);
+  addToReadHistory: ("principal": principal, articleId: ArticleId) -> ();
+  approveComment: (id: CommentId) -> (bool);
+  assignCallerUserRole: (user: principal, role: UserRole) -> ();
+  assignRole: ("principal": principal, role: Role) -> (bool);
+  bootstrapAdmin: ("principal": principal) -> (bool);
+  createAdSlot: (name: text, position: AdSlotPosition, adCode: text, enabled:
+   bool) -> (AdSlotId);
+  createArticle: (authorId: UserId, title: text, slug: text, body: text,
+   excerpt: text, category: text, tags: vec text, seoMeta: SeoMeta, ogImage:
+   opt text, featuredImage: opt text) -> (ArticleId);
+  createCategory: (name: text, slug: text, description: opt text) ->
+   (CategoryId);
+  createReader: ("principal": principal) -> (bool);
+  deleteAdSlot: (id: AdSlotId) -> (bool);
+  deleteArticle: (id: ArticleId) -> (bool);
+  deleteComment: (id: CommentId) -> (bool);
+  followWriter: ("principal": principal, writerId: UserId) -> (bool);
+  getAdSlot: (id: AdSlotId) -> (opt AdSlot) query;
+  getArticle: (id: ArticleId) -> (opt Article) query;
+  getArticleBySlug: (slug: text) -> (opt Article) query;
+  getArticleRevenue: (articleId: ArticleId) -> (vec RevenueEntry) query;
+  getCallerUserRole: () -> (UserRole) query;
+  getCategory: (id: CategoryId) -> (opt Category) query;
+  getPlatformRevenue: (period: opt text) -> (float64) query;
+  getReader: ("principal": principal) -> (opt Reader) query;
+  getRole: ("principal": principal) -> (opt Role) query;
+  getSettings: () -> (PlatformSettings) query;
+  getTotalWriterEarnings: (writerId: UserId) -> (float64) query;
+  getWriter: ("principal": UserId) -> (opt Writer) query;
+  getWriterByUsername: (username: text) -> (opt Writer) query;
+  getWriterRevenue: (writerId: UserId) -> (vec RevenueEntry) query;
+  incrementViewCount: (id: ArticleId) -> ();
+  isAdmin: ("principal": principal) -> (bool) query;
+  isCallerAdmin: () -> (bool) query;
+  isWriter: ("principal": principal) -> (bool) query;
+  listAdSlots: () -> (vec AdSlot) query;
+  listApprovedComments: (articleId: ArticleId) -> (vec Comment) query;
+  listArticlesByCategory: (category: text, limit: nat, offset: nat) ->
+   (vec Article) query;
+  listCategories: () -> (vec Category) query;
+  listEnabledAdSlots: () -> (vec AdSlot) query;
+  listFeaturedArticles: (limit: nat) -> (vec Article) query;
+  listFollowedWriters: ("principal": principal) -> (vec Writer) query;
+  listLatestArticles: (limit: nat, offset: nat) -> (vec Article) query;
+  listPendingComments: (writerId: UserId) -> (vec Comment) query;
+  listWriterArticles: (writerId: UserId, limit: nat, offset: nat) ->
+   (vec Article) query;
+  listWriters: (limit: nat, offset: nat) -> (vec Writer) query;
+  publishArticle: (id: ArticleId) -> (bool);
+  recordRevenue: (articleId: ArticleId, writerId: UserId, adRevenue: 
+   float64, period: text) -> (RevenueEntryId);
+  registerWriter: ("principal": UserId, username: text, displayName: 
+   text, bio: opt text, profilePhoto: opt text, socialLinks: vec SocialLink,
+   categories: vec text) -> (bool);
+  rejectComment: (id: CommentId) -> (bool);
+  removeSavedArticle: ("principal": principal, articleId: ArticleId) ->
+   (bool);
+  saveArticle: ("principal": principal, articleId: ArticleId) -> (bool);
+  searchArticles: (searchTerm: text, limit: nat) -> (vec Article) query;
+  unfollowWriter: ("principal": principal, writerId: UserId) -> (bool);
+  updateAdSlot: (id: AdSlotId, name: opt text, adCode: opt text, enabled:
+   opt bool) -> (bool);
+  updateArticle: (id: ArticleId, updates: ArticleUpdates) -> (bool);
+  updateReader: ("principal": principal, bio: opt text, themePreference:
+   opt ThemePreference) -> (bool);
+  updateSettings: (revenueSplitWriterPercent: opt float64, platformName:
+   opt text, sitemapEnabled: opt bool) -> (bool);
+  updateWriter: ("principal": UserId, updates: WriterUpdates) -> (bool);
+}

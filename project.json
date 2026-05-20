@@ -1,0 +1,27 @@
+{
+  "overview": "Narrist is an SEO-focused multi-writer blog platform that maximizes advertising revenue through custom ad code slots and transparent revenue sharing. Writers earn 30% of their article's ad revenue, while the platform retains 70%. Features include a rich text editor, category-based article discovery, writer and reader profiles, comment threads, and a full admin panel for managing ad slots, categories, and platform settings.",
+  "features": [
+    "Multi-category article publishing with rich text editor",
+    "Custom ad code slot system supporting any ad network",
+    "70% platform / 30% writer revenue sharing with earnings dashboard",
+    "Writer and reader profile pages with follow/subscribe",
+    "SEO optimization: meta tags, Open Graph, structured data, sitemap",
+    "Role-based access: reader, writer, admin",
+    "Comment threads with moderation queue",
+    "Full-text article search",
+    "Featured image uploads via object storage",
+    "Dark/light theme toggle"
+  ],
+  "category": "productivity",
+  "tags": [
+    "blog",
+    "publishing",
+    "seo",
+    "advertising",
+    "revenue-sharing",
+    "writers",
+    "content-platform",
+    "multi-author"
+  ],
+  "last_updated": "2026-04-26T16:16:17.706Z"
+}

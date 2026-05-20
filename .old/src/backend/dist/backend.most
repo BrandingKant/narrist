@@ -1,0 +1,202 @@
+// Version: 1.0.0
+type AdSlotId__208731849 = Nat;
+type AdSlotPosition__103821963 =
+  {#Footer; #Header; #InlineBottom; #InlineTop; #Sidebar};
+type AdSlot__8771244 =
+  {
+    adCode : Text;
+    enabled : Bool;
+    id : AdSlotId__208731849;
+    name : Text;
+    position : AdSlotPosition__103821963;
+    updatedAt : Timestamp__301639476
+  };
+type ArticleId__678690314 = Nat;
+type ArticleStatus__1034467482 = {#Archived; #Draft; #Published; #Scheduled};
+type Article__1053737829 =
+  {
+    authorId : UserId__158757552;
+    body : Text;
+    category : Text;
+    createdAt : Timestamp__301639476;
+    excerpt : Text;
+    featuredImage : ?Text;
+    id : ArticleId__678690314;
+    ogImage : ?Text;
+    publishedAt : ?Timestamp__301639476;
+    readTimeMinutes : Nat;
+    seoMeta : SeoMeta__848349062;
+    slug : Text;
+    status : ArticleStatus__1034467482;
+    tags : [Text];
+    title : Text;
+    updatedAt : Timestamp__301639476;
+    viewCount : Nat
+  };
+type CategoryId__14729845 = Nat;
+type Category__736991353 =
+  {description : ?Text; id : CategoryId__14729845; name : Text; slug : Text};
+type CommentId__821569710 = Nat;
+type Comment__996466812 =
+  {
+    approved : Bool;
+    articleId : ArticleId__678690314;
+    authorId : ?UserId__158757552;
+    authorName : Text;
+    body : Text;
+    createdAt : Timestamp__301639476;
+    id : CommentId__821569710;
+    parentId : ?CommentId__821569710
+  };
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
+type List__415060402<T> = List__790383201<T>;
+type List__790383201<T> =
+  {
+    var blockIndex : Nat__490723111;
+    var blocks : [var [var ?T]];
+    var elementIndex : Nat__490723111
+  };
+type Map__158565046<K, V> = Map__297112838<K, V>;
+type Map__297112838<K, V> =
+  {var root : Node__46230540<K, V>; var size : Nat__490723111};
+type Map__605269027<K, V> = Map__158565046<K, V>;
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
+type PlatformSettings__131011487 =
+  {
+    platformName : Text;
+    revenueSplitWriterPercent : Float;
+    sitemapEnabled : Bool
+  };
+type Reader__439624660 =
+  {
+    bio : ?Text;
+    createdAt : Timestamp__301639476;
+    followedWriters : [UserId__158757552];
+    id : UserId__158757552;
+    readHistory : [ArticleId__678690314];
+    savedArticles : [ArticleId__678690314];
+    themePreference : ThemePreference__254491849
+  };
+type RevenueEntryId__972566355 = Nat;
+type RevenueEntry__659897426 =
+  {
+    adRevenue : Float;
+    articleId : ArticleId__678690314;
+    id : RevenueEntryId__972566355;
+    period : Text;
+    platformShare : Float;
+    recordedAt : Timestamp__301639476;
+    writerId : UserId__158757552;
+    writerShare : Float
+  };
+type Role__300349085 = {#Admin; #Reader; #Writer};
+type SeoMeta__848349062 =
+  {canonicalUrl : ?Text; description : Text; keywords : [Text]; title : Text};
+type SocialLink__211094647 = {platform : Text; url : Text};
+type ThemePreference__254491849 = {#Dark; #Light; #System};
+type Timestamp__301639476 = Int;
+type UserId__158757552 = Principal;
+type UserRole__1073662873 = {#admin; #guest; #user};
+type UserRole__297331520 =
+  {
+    createdAt : Timestamp__301639476;
+    principal : UserId__158757552;
+    role : Role__300349085
+  };
+type Writer__1030429117 =
+  {
+    articleCount : Nat;
+    bio : ?Text;
+    categories : [Text];
+    createdAt : Timestamp__301639476;
+    displayName : Text;
+    id : UserId__158757552;
+    profilePhoto : ?Text;
+    socialLinks : [SocialLink__211094647];
+    totalEarnings : Float;
+    username : Text;
+    verified : Bool
+  };
+actor {
+  stable accessControlState :
+    {
+      var adminAssigned : Bool;
+      userRoles : Map__605269027<Principal, UserRole__1073662873>
+    };
+  stable adSlots :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?AdSlot__8771244]];
+      var elementIndex : Nat__490723111
+    };
+  stable adminPrincipal : Principal;
+  stable adsRevenueState :
+    {
+      var nextAdSlotId : Nat;
+      var nextRevenueEntryId : Nat;
+      var platformSettings : PlatformSettings__131011487
+    };
+  stable articleSlugIndex :
+    {
+      var root : Node__46230540<Text, ArticleId__678690314>;
+      var size : Nat__490723111
+    };
+  stable articleState : {var nextArticleId : Nat};
+  stable articles :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Article__1053737829]];
+      var elementIndex : Nat__490723111
+    };
+  stable categories :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Category__736991353]];
+      var elementIndex : Nat__490723111
+    };
+  stable categorySlugIndex :
+    {
+      var root : Node__46230540<Text, CategoryId__14729845>;
+      var size : Nat__490723111
+    };
+  stable categoryState : {var nextCategoryId : Nat};
+  stable commentsState :
+    {
+      comments : List__415060402<Comment__996466812>;
+      nextId : {var value : Nat}
+    };
+  stable readersState :
+    {
+      readers : Map__605269027<Principal, Reader__439624660>;
+      writers : List__415060402<Writer__1030429117>
+    };
+  stable revenueEntries :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?RevenueEntry__659897426]];
+      var elementIndex : Nat__490723111
+    };
+  stable rolesState :
+    {
+      bootstrapped : {var value : Bool};
+      roles : Map__605269027<Principal, UserRole__297331520>
+    };
+  stable writerUsernameIndex :
+    {
+      var root : Node__46230540<Text, UserId__158757552>;
+      var size : Nat__490723111
+    };
+  stable writers :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Writer__1030429117]];
+      var elementIndex : Nat__490723111
+    }
+};
